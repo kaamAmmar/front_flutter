@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "467594757914",
+    "project_id": "kaam-fbf3a",
+    "storage_bucket": "kaam-fbf3a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:467594757914:android:322da59459fcf5a47d4ea3",
+        "android_client_info": {
+          "package_name": "com.example.calma"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZ79WQpTk4uYhdTYrZHnxpSL7hDt20eJ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

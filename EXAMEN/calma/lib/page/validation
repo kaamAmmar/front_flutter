@@ -1,0 +1,150 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+class ValidationPage extends StatefulWidget {
+  final List<Map<String, dynamic>> panier; 
+
+  ValidationPage({required this.panier});
+
+  @override
+  _ValidationPageState createState() => _ValidationPageState();
+}
+
+class _ValidationPageState extends State<ValidationPage> {
+  late List<Map<String, dynamic>> panier;
+  List<Map<String, dynamic>> commandesValidees = [];
+
+  @override
+  void initState() {
+    super.initState();
+    panier = widget.panier; 
+  }
+  double _calculateTotal(List<Map<String, dynamic>> items) {
+    return items.fold(0.0, (total, item) {
+      double prix = item['prix'] ?? 0.0;
+      int quantite = item['quantite'] ?? 0;
+      return total + prix * quantite;
+    });
+  }
+  Future<void> _sendOrderToBackend(Map<String, dynamic> order) async {
+    // en cours :
+    final url = Uri.parse('https:/.../api/commandes');
+    
+    try {
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: json.encode(order),
+      );
+
+      if (response.statusCode == 200) {
+        print('Commande envoyée avec succès!');
+      } else {
+        print('Erreur lors de l\'envoi de la commande');
+      }
+    } catch (e) {
+      print('Erreur réseau: $e');
+    }
+  }
+  void _validateOrder(int index) {
+    final validatedOrder = panier[index];
+    final orderToSend = {
+      'date': DateTime.now().toString(),
+      'id': DateTime.now().millisecondsSinceEpoch.toString(),
+      'produits': validatedOrder,
+      'total': _calculateTotal([validatedOrder]),
+    };
+
+    _sendOrderToBackend(orderToSend);
+
+    setState(() {
+ 
+      commandesValidees.add(orderToSend);
+      panier.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Validation des Commandes"),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Commandes en Cours',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: panier.length,
+                    itemBuilder: (context, index) {
+                      final produit = panier[index];
+                      return Card(
+                        child: ListTile(
+                          title: Text(produit['nom'] ?? 'Produit inconnu'),
+                          subtitle: Text('Quantité: ${produit['quantite']}'),
+                          trailing: Text('${produit['prix'] ?? 0.0} Dinar'),
+                          onTap: () {},
+                          leading: IconButton(
+                            icon: Icon(Icons.check),
+                            onPressed: () {
+                              _validateOrder(index);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Divider(), 
+          // separ
+          
+          Expanded(
+            flex: 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Commandes Validées',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: commandesValidees.length,
+                    itemBuilder: (context, index) {
+                      final commande = commandesValidees[index];
+                      return Card(
+                        child: ListTile(
+                          title: Text('Commande #${commande['id']}'),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Date: ${commande['date']}'),
+                              Text('Total: ${commande['total']} Dinar'),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
